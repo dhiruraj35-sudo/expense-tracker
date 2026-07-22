@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            color: #ffffff;
+        }
+
+        .expense-form {
+            background-color: #1a1a1a;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .expense-form h2 {
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #cccccc;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .add-btn:hover {
+            background-color: #45a049;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: #1a1a1a;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .daily-card {
+            border-left: 4px solid #ff4444;
+        }
+
+        .daily-card h3 {
+            color: #ff4444;
+        }
+
+        .monthly-card {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .monthly-card h3 {
+            color: #4CAF50;
+        }
+
+        .annual-card {
+            border-left: 4px solid #2196F3;
+        }
+
+        .annual-card h3 {
+            color: #2196F3;
+        }
+
+        .amount {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .daily-card .amount {
+            color: #ff4444;
+        }
+
+        .monthly-card .amount {
+            color: #4CAF50;
+        }
+
+        .annual-card .amount {
+            color: #2196F3;
+        }
+
+        .expense-list {
+            background-color: #1a1a1a;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .expense-list h2 {
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #2a2a2a;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 3px solid #666;
+        }
+
+        .expense-item .expense-info {
+            flex: 1;
+        }
+
+        .expense-item .expense-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .expense-item .expense-date {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .expense-item .expense-amount {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+
+        .delete-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background-color: #2a2a2a;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background-color: #3a3a3a;
+        }
+
+        .filter-btn.active {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .no-expenses {
+            text-align: center;
+            color: #888;
+            padding: 40px;
+        }
+
+        .limit-section {
+            background-color: #1a1a1a;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .limit-section h2 {
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .limit-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .limit-form .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 0;
+        }
+
+        .limit-form select {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 16px;
+        }
+
+        .limit-form select:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .set-limit-btn {
+            padding: 12px 24px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .set-limit-btn:hover {
+            background-color: #1976D2;
+        }
+
+        .limit-display {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #2a2a2a;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .limit-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .limit-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .limit-item .limit-label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .limit-item .limit-value {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .limit-item .limit-value.daily {
+            color: #ff4444;
+        }
+
+        .limit-item .limit-value.monthly {
+            color: #4CAF50;
+        }
+
+        .limit-item .limit-value.annual {
+            color: #2196F3;
+        }
+
+        .warning-banner {
+            background-color: #ff4444;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #333;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            transition: width 0.3s, background-color 0.3s;
+        }
+
+        .progress-fill.warning {
+            background-color: #ff9800;
+        }
+
+        .progress-fill.danger {
+            background-color: #ff4444;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Expense Tracker</h1>
+
+        <div class="limit-section">
+            <h2>Set Expense Limits</h2>
+            <div class="limit-form">
+                <div class="form-group">
+                    <label for="limitType">Limit Type</label>
+                    <select id="limitType">
+                        <option value="daily">Daily Limit</option>
+                        <option value="monthly">Monthly Limit</option>
+                        <option value="annual">Annual Limit</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="limitAmount">Limit Amount ($)</label>
+                    <input type="number" id="limitAmount" placeholder="0.00" step="0.01" min="0">
+                </div>
+                <button class="set-limit-btn" onclick="setLimit()">Set Limit</button>
+            </div>
+            <div class="limit-display" id="limitDisplay" style="display: none;">
+                <div class="limit-info">
+                    <div class="limit-item">
+                        <span class="limit-label">Daily:</span>
+                        <span class="limit-value daily" id="dailyLimitDisplay">$0.00</span>
+                    </div>
+                    <div class="limit-item">
+                        <span class="limit-label">Monthly:</span>
+                        <span class="limit-value monthly" id="monthlyLimitDisplay">$0.00</span>
+                    </div>
+                    <div class="limit-item">
+                        <span class="limit-label">Annual:</span>
+                        <span class="limit-value annual" id="annualLimitDisplay">$0.00</span>
+                    </div>
+                </div>
+                <button class="delete-btn" onclick="clearLimits()">Clear All Limits</button>
+            </div>
+        </div>
+
+        <div class="warning-banner" id="warningBanner"></div>
+
+        <div class="expense-form">
+            <h2>Add New Expense</h2>
+            <div class="form-group">
+                <label for="expenseName">Expense Name</label>
+                <input type="text" id="expenseName" placeholder="e.g., Groceries, Gas, Entertainment">
+            </div>
+            <div class="form-group">
+                <label for="expenseAmount">Amount ($)</label>
+                <input type="number" id="expenseAmount" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label for="expenseDate">Date</label>
+                <input type="date" id="expenseDate">
+            </div>
+            <button class="add-btn" onclick="addExpense()">Add Expense</button>
+        </div>
+
+        <div class="dashboard">
+            <div class="card daily-card">
+                <h3>Daily Expenses</h3>
+                <div class="amount" id="dailyTotal">$0.00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="dailyProgress"></div>
+                </div>
+            </div>
+            <div class="card monthly-card">
+                <h3>Monthly Expenses</h3>
+                <div class="amount" id="monthlyTotal">$0.00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="monthlyProgress"></div>
+                </div>
+            </div>
+            <div class="card annual-card">
+                <h3>Annual Expenses</h3>
+                <div class="amount" id="annualTotal">$0.00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="annualProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="expense-list">
+            <h2>Expense History</h2>
+            <div class="filter-section">
+                <button class="filter-btn active" onclick="filterExpenses('all')">All</button>
+                <button class="filter-btn" onclick="filterExpenses('today')">Today</button>
+                <button class="filter-btn" onclick="filterExpenses('month')">This Month</button>
+                <button class="filter-btn" onclick="filterExpenses('year')">This Year</button>
+            </div>
+            <div id="expenseListContainer">
+                <div class="no-expenses">No expenses recorded yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize expenses from localStorage
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let currentFilter = 'all';
+        let limits = JSON.parse(localStorage.getItem('limits')) || {
+            daily: null,
+            monthly: null,
+            annual: null
+        };
+
+        // Set default date to today
+        document.getElementById('expenseDate').valueAsDate = new Date();
+
+        // Add expense function
+        function addExpense() {
+            const name = document.getElementById('expenseName').value.trim();
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const date = document.getElementById('expenseDate').value;
+
+            if (!name || isNaN(amount) || amount <= 0 || !date) {
+                alert('Please fill in all fields with valid values');
+                return;
+            }
+
+            // Check if adding this expense would exceed limits
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0];
+            const expenseDate = new Date(date);
+
+            let warningMessage = '';
+
+            // Check daily limit
+            if (limits.daily !== null && date === todayString) {
+                const currentDailyTotal = expenses
+                    .filter(expense => expense.date === todayString)
+                    .reduce((sum, expense) => sum + expense.amount, 0);
+                
+                if (currentDailyTotal + amount > limits.daily) {
+                    warningMessage += `Adding this expense would exceed your daily limit of $${limits.daily.toFixed(2)}.\n`;
+                }
+            }
+
+            // Check monthly limit
+            if (limits.monthly !== null && 
+                expenseDate.getMonth() === today.getMonth() && 
+                expenseDate.getFullYear() === today.getFullYear()) {
+                const currentMonthlyTotal = expenses
+                    .filter(expense => {
+                        const expDate = new Date(expense.date);
+                        return expDate.getMonth() === today.getMonth() && 
+                               expDate.getFullYear() === today.getFullYear();
+                    })
+                    .reduce((sum, expense) => sum + expense.amount, 0);
+                
+                if (currentMonthlyTotal + amount > limits.monthly) {
+                    warningMessage += `Adding this expense would exceed your monthly limit of $${limits.monthly.toFixed(2)}.\n`;
+                }
+            }
+
+            // Check annual limit
+            if (limits.annual !== null && expenseDate.getFullYear() === today.getFullYear()) {
+                const currentAnnualTotal = expenses
+                    .filter(expense => {
+                        const expDate = new Date(expense.date);
+                        return expDate.getFullYear() === today.getFullYear();
+                    })
+                    .reduce((sum, expense) => sum + expense.amount, 0);
+                
+                if (currentAnnualTotal + amount > limits.annual) {
+                    warningMessage += `Adding this expense would exceed your annual limit of $${limits.annual.toFixed(2)}.\n`;
+                }
+            }
+
+            if (warningMessage) {
+                const confirmed = confirm(warningMessage + '\nDo you want to add this expense anyway?');
+                if (!confirmed) {
+                    return;
+                }
+            }
+
+            const expense = {
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                date: date
+            };
+
+            expenses.push(expense);
+            saveExpenses();
+            updateDisplay();
+            clearForm();
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('expenseName').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDate').valueAsDate = new Date();
+        }
+
+        // Save expenses to localStorage
+        function saveExpenses() {
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        // Delete expense
+        function deleteExpense(id) {
+            expenses = expenses.filter(expense => expense.id !== id);
+            saveExpenses();
+            updateDisplay();
+        }
+
+        // Set limit function
+        function setLimit() {
+            const limitType = document.getElementById('limitType').value;
+            const limitAmount = parseFloat(document.getElementById('limitAmount').value);
+
+            if (isNaN(limitAmount) || limitAmount <= 0) {
+                alert('Please enter a valid limit amount');
+                return;
+            }
+
+            limits[limitType] = limitAmount;
+            saveLimits();
+            updateLimitDisplay();
+            updateDisplay();
+            document.getElementById('limitAmount').value = '';
+        }
+
+        // Save limits to localStorage
+        function saveLimits() {
+            localStorage.setItem('limits', JSON.stringify(limits));
+        }
+
+        // Clear all limits
+        function clearLimits() {
+            limits = {
+                daily: null,
+                monthly: null,
+                annual: null
+            };
+            saveLimits();
+            updateLimitDisplay();
+            updateDisplay();
+        }
+
+        // Update limit display
+        function updateLimitDisplay() {
+            const limitDisplay = document.getElementById('limitDisplay');
+            const hasLimits = limits.daily !== null || limits.monthly !== null || limits.annual !== null;
+
+            if (hasLimits) {
+                limitDisplay.style.display = 'flex';
+                document.getElementById('dailyLimitDisplay').textContent = 
+                    limits.daily !== null ? `$${limits.daily.toFixed(2)}` : 'Not set';
+                document.getElementById('monthlyLimitDisplay').textContent = 
+                    limits.monthly !== null ? `$${limits.monthly.toFixed(2)}` : 'Not set';
+                document.getElementById('annualLimitDisplay').textContent = 
+                    limits.annual !== null ? `$${limits.annual.toFixed(2)}` : 'Not set';
+            } else {
+                limitDisplay.style.display = 'none';
+            }
+        }
+
+        // Check and display warnings
+        function checkLimits(dailyTotal, monthlyTotal, annualTotal) {
+            const warningBanner = document.getElementById('warningBanner');
+            let warnings = [];
+
+            if (limits.daily !== null && dailyTotal > limits.daily) {
+                warnings.push(`Daily limit exceeded! You've spent $${dailyTotal.toFixed(2)} of your $${limits.daily.toFixed(2)} daily limit.`);
+            }
+
+            if (limits.monthly !== null && monthlyTotal > limits.monthly) {
+                warnings.push(`Monthly limit exceeded! You've spent $${monthlyTotal.toFixed(2)} of your $${limits.monthly.toFixed(2)} monthly limit.`);
+            }
+
+            if (limits.annual !== null && annualTotal > limits.annual) {
+                warnings.push(`Annual limit exceeded! You've spent $${annualTotal.toFixed(2)} of your $${limits.annual.toFixed(2)} annual limit.`);
+            }
+
+            if (warnings.length > 0) {
+                warningBanner.style.display = 'block';
+                warningBanner.innerHTML = warnings.join('<br>');
+            } else {
+                warningBanner.style.display = 'none';
+            }
+        }
+
+        // Update progress bars
+        function updateProgressBars(dailyTotal, monthlyTotal, annualTotal) {
+            const dailyProgress = document.getElementById('dailyProgress');
+            const monthlyProgress = document.getElementById('monthlyProgress');
+            const annualProgress = document.getElementById('annualProgress');
+
+            // Daily progress
+            if (limits.daily !== null) {
+                const dailyPercent = Math.min((dailyTotal / limits.daily) * 100, 100);
+                dailyProgress.style.width = `${dailyPercent}%`;
+                dailyProgress.className = 'progress-fill';
+                if (dailyPercent >= 100) {
+                    dailyProgress.classList.add('danger');
+                } else if (dailyPercent >= 80) {
+                    dailyProgress.classList.add('warning');
+                }
+            } else {
+                dailyProgress.style.width = '0%';
+            }
+
+            // Monthly progress
+            if (limits.monthly !== null) {
+                const monthlyPercent = Math.min((monthlyTotal / limits.monthly) * 100, 100);
+                monthlyProgress.style.width = `${monthlyPercent}%`;
+                monthlyProgress.className = 'progress-fill';
+                if (monthlyPercent >= 100) {
+                    monthlyProgress.classList.add('danger');
+                } else if (monthlyPercent >= 80) {
+                    monthlyProgress.classList.add('warning');
+                }
+            } else {
+                monthlyProgress.style.width = '0%';
+            }
+
+            // Annual progress
+            if (limits.annual !== null) {
+                const annualPercent = Math.min((annualTotal / limits.annual) * 100, 100);
+                annualProgress.style.width = `${annualPercent}%`;
+                annualProgress.className = 'progress-fill';
+                if (annualPercent >= 100) {
+                    annualProgress.classList.add('danger');
+                } else if (annualPercent >= 80) {
+                    annualProgress.classList.add('warning');
+                }
+            } else {
+                annualProgress.style.width = '0%';
+            }
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0];
+
+            const dailyTotal = expenses
+                .filter(expense => {
+                    return expense.date === todayString;
+                })
+                .reduce((sum, expense) => sum + expense.amount, 0);
+
+            const monthlyTotal = expenses
+                .filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate.getMonth() === today.getMonth() && 
+                           expenseDate.getFullYear() === today.getFullYear();
+                })
+                .reduce((sum, expense) => sum + expense.amount, 0);
+
+            const annualTotal = expenses
+                .filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate.getFullYear() === today.getFullYear();
+                })
+                .reduce((sum, expense) => sum + expense.amount, 0);
+
+            return { dailyTotal, monthlyTotal, annualTotal };
+        }
+
+        // Update display
+        function updateDisplay() {
+            const { dailyTotal, monthlyTotal, annualTotal } = calculateTotals();
+
+            document.getElementById('dailyTotal').textContent = `$${dailyTotal.toFixed(2)}`;
+            document.getElementById('monthlyTotal').textContent = `$${monthlyTotal.toFixed(2)}`;
+            document.getElementById('annualTotal').textContent = `$${annualTotal.toFixed(2)}`;
+
+            checkLimits(dailyTotal, monthlyTotal, annualTotal);
+            updateProgressBars(dailyTotal, monthlyTotal, annualTotal);
+            renderExpenseList();
+        }
+
+        // Filter expenses
+        function filterExpenses(filter) {
+            currentFilter = filter;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            renderExpenseList();
+        }
+
+        // Render expense list
+        function renderExpenseList() {
+            const container = document.getElementById('expenseListContainer');
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0];
+
+            let filteredExpenses = [...expenses];
+
+            if (currentFilter === 'today') {
+                filteredExpenses = expenses.filter(expense => {
+                    return expense.date === todayString;
+                });
+            } else if (currentFilter === 'month') {
+                filteredExpenses = expenses.filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate.getMonth() === today.getMonth() && 
+                           expenseDate.getFullYear() === today.getFullYear();
+                });
+            } else if (currentFilter === 'year') {
+                filteredExpenses = expenses.filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate.getFullYear() === today.getFullYear();
+                });
+            }
+
+            // Sort by date (newest first)
+            filteredExpenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filteredExpenses.length === 0) {
+                container.innerHTML = '<div class="no-expenses">No expenses recorded for this period</div>';
+                return;
+            }
+
+            container.innerHTML = filteredExpenses.map(expense => `
+                <div class="expense-item">
+                    <div class="expense-info">
+                        <div class="expense-name">${expense.name}</div>
+                        <div class="expense-date">${formatDate(expense.date)}</div>
+                    </div>
+                    <div class="expense-amount">$${expense.amount.toFixed(2)}</div>
+                    <button class="delete-btn" onclick="deleteExpense(${expense.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        // Check and reset periods if needed
+        function checkAndResetPeriods() {
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0];
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+
+            let needsReset = false;
+
+            // Check daily reset
+            if (lastReset.daily !== todayString) {
+                // It's a new day - daily tracking automatically resets
+                lastReset.daily = todayString;
+                needsReset = true;
+            }
+
+            // Check monthly reset
+            if (lastReset.monthly === null || 
+                new Date(lastReset.monthly).getMonth() !== currentMonth || 
+                new Date(lastReset.monthly).getFullYear() !== currentYear) {
+                // It's a new month - monthly tracking automatically resets
+                lastReset.monthly = todayString;
+                needsReset = true;
+            }
+
+            // Check annual reset
+            if (lastReset.annual === null || 
+                new Date(lastReset.annual).getFullYear() !== currentYear) {
+                // It's a new year - annual tracking automatically resets
+                lastReset.annual = todayString;
+                needsReset = true;
+            }
+
+            if (needsReset) {
+                localStorage.setItem('lastReset', JSON.stringify(lastReset));
+            }
+        }
+
+        // Initialize display
+        checkAndResetPeriods();
+        updateLimitDisplay();
+        updateDisplay();
+    </script>
+</body>
+</html>
